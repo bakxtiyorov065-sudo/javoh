@@ -1,50 +1,442 @@
 <!DOCTYPE html>
-<html lang="uz">
+<html lang="uz" data-theme="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Academ Nashr</title>
-    <link rel="stylesheet" href="./main.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>StudyMate — Bilim sari har bir qadamda yoningizda</title>
+  <meta name="description" content="StudyMate: dars jadvali, uy vazifalari, Pomodoro, imtihonlar, statistika va smart rejalashtirish bir joyda.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="main.css">
 </head>
 <body>
-    <div class="container">
-        
-        <div class="nav_umumiy">
-            <nav class="nav">
-                <div class="nav_div-1">
-                    <img src="./img/logo.svg" alt="Logo">
-                    <h1>Akadem<span>Nashr</span></h1>
-                </div>
+<div class="bg-orbs" aria-hidden="true"><i></i><i></i><i></i></div>
+<div id="loader" class="loader" role="status" aria-label="Yuklanmoqda"><div class="loader-ring"></div><p>StudyMate yuklanmoqda…</p></div>
 
-                <div class="nav_div-2">
-                    <ul class="ul">
-                        <li><a class="bir" href="#">Bosh Sahifa</a></li>
-                        <li><a class="li" href="#">Kitoblar</a></li>
-                        <li><a class="li" href="#">Aksiyalar</a></li>
-                        <li><a class="li" href="#">Kontaktlar</a></li>
-                    </ul>
-                    <button class="tugmali">Ro'yxatdan o'tish</button>
-                </div>
-            </nav>
+<div class="app" id="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar" aria-label="Asosiy navigatsiya">
+    <div class="brand">
+      <span class="brand-logo"><i data-lucide="graduation-cap"></i></span>
+      <span class="brand-text"><b>StudyMate</b><small>Smart talaba yordamchisi</small></span>
+    </div>
+    <nav class="nav" id="nav">
+      <button class="nav-item active" data-nav="home"><i data-lucide="layout-dashboard"></i><span>Bosh sahifa</span></button>
+      <button class="nav-item" data-nav="schedule"><i data-lucide="calendar-days"></i><span>Dars jadvali</span></button>
+      <button class="nav-item" data-nav="homework"><i data-lucide="list-checks"></i><span>Uy vazifalari</span><em class="nav-badge" id="navTaskBadge" hidden>0</em></button>
+      <button class="nav-item" data-nav="pomodoro"><i data-lucide="timer"></i><span>Pomodoro</span></button>
+      <button class="nav-item" data-nav="exams"><i data-lucide="graduation-cap"></i><span>Imtihonlar</span></button>
+      <button class="nav-item" data-nav="stats"><i data-lucide="bar-chart-3"></i><span>Statistikalar</span></button>
+      <button class="nav-item" data-nav="planner"><i data-lucide="sparkles"></i><span>Smart Planner</span></button>
+      <button class="nav-item" data-nav="notes"><i data-lucide="notebook-pen"></i><span>Konspektlar</span></button>
+      <button class="nav-item" data-nav="ai"><i data-lucide="bot"></i><span>AI yordamchi</span></button>
+      <button class="nav-item" data-nav="profile"><i data-lucide="settings"></i><span>Profil va sozlamalar</span></button>
+    </nav>
+    <div class="side-level card-inner" id="sideLevel">
+      <div class="side-level-top"><span class="lvl-badge" id="sideLvlNum">1</span><div><b id="sideLvlName">Boshlovchi</b><small id="sideXpText">0 XP</small></div></div>
+      <div class="bar"><span id="sideXpBar"></span></div>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim" hidden></div>
+
+  <div class="main">
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <button class="icon-btn" id="menuBtn" aria-label="Menyuni ochish/yopish" aria-controls="sidebar"><i data-lucide="panel-left"></i></button>
+      <div class="top-date"><b id="topDate">—</b><span id="topClock">00:00:00</span></div>
+      <div class="top-spacer"></div>
+      <span class="streak-pill" title="Kunlik seriya"><i data-lucide="flame"></i><b id="topStreak">0</b> kun</span>
+      <button class="icon-btn" id="themeBtn" aria-label="Mavzuni almashtirish"><i data-lucide="sun-moon"></i></button>
+      <div class="notif-wrap">
+        <button class="icon-btn" id="notifBtn" aria-label="Bildirishnomalar" aria-expanded="false" aria-controls="notifPanel"><i data-lucide="bell"></i><em class="dot-badge" id="notifBadge" hidden>0</em></button>
+        <div class="notif-panel card" id="notifPanel" hidden>
+          <div class="notif-head"><b>Bildirishnomalar</b>
+            <span><button class="link-btn" data-action="notif-read-all">Barchasini o'qilgan deb belgilash</button>
+            <button class="link-btn danger" data-action="notif-clear">Tozalash</button></span></div>
+          <ul class="notif-list" id="notifList"></ul>
+        </div>
+      </div>
+      <button class="avatar-btn" data-nav="profile" id="topAvatar" aria-label="Profilga o'tish">🎓</button>
+    </header>
+
+    <main class="content" id="content" tabindex="-1">
+
+      <!-- 1. BOSH SAHIFA -->
+      <section class="page active" data-page="home" aria-labelledby="h-home">
+        <div class="hero card">
+          <div class="hero-text">
+            <span class="eyebrow"><i data-lucide="sparkles"></i> StudyMate — talaba hayoti bir joyda</span>
+            <h1 id="h-home">Xush kelibsiz, <span class="grad-text" id="heroName">Talaba</span>!</h1>
+            <p class="tagline">Bilim sari har bir qadamda yoningizda.</p>
+            <p class="hero-sub">Jadval, vazifalar, fokus vaqti va imtihonlarni rejalashtiring, XP yig'ing va natijangizni o'sib borayotganini ko'ring.</p>
+            <blockquote class="quote" id="quote"></blockquote>
+            <div class="hero-actions">
+              <button class="btn btn-primary" data-nav="pomodoro"><i data-lucide="play"></i> Fokusni boshlash</button>
+              <button class="btn btn-ghost" data-action="add-task"><i data-lucide="plus"></i> Vazifa qo'shish</button>
+              <button class="btn btn-ghost" data-nav="planner"><i data-lucide="sparkles"></i> Kunlik reja</button>
+            </div>
+          </div>
+          <div class="hero-side">
+            <div class="score-ring" id="scoreRing" style="--p:0">
+              <div><b id="prodScore">0%</b><small>Samaradorlik</small></div>
+            </div>
+            <div class="hero-level">
+              <span class="lvl-badge big" id="heroLvlNum">1</span>
+              <div><b id="heroLvlName">Boshlovchi</b><small id="heroXpText">0 / 100 XP</small>
+                <div class="bar"><span id="heroXpBar"></span></div></div>
+            </div>
+          </div>
         </div>
 
-        <main class="main">
-            <div class="text">
-                <h1 class="soz">Pythonda dasturlash <br> asoslari</h1>
-                <p class="gap">
-                    Dasturlash asoslariga oid o'zbek tilidagi ilk eng <br>
-                    mukammal qo'llanma. Kitobning har bir bo'limi <br>
-                    uchun maxsus video darslar yozilgan bo'lib, ularga <br>
-                    kitobda ko'rsatilgan QR kod orqali o'tish mumkin.
-                </p>
-                <button class="tugma">Buyurtma berish</button>
-            </div>
+        <div class="stat-grid">
+          <article class="stat card"><span class="stat-ic c1"><i data-lucide="calendar-days"></i></span><div><small>Bugungi darslar</small><b data-count id="statLessons">0</b><em id="statLessonsSub"></em></div></article>
+          <article class="stat card"><span class="stat-ic c2"><i data-lucide="check-circle-2"></i></span><div><small>Bajarilgan vazifalar</small><b data-count id="statTasks">0</b><em id="statTasksSub"></em></div></article>
+          <article class="stat card"><span class="stat-ic c3"><i data-lucide="clock-3"></i></span><div><small>O'qish vaqti</small><b id="statFocus">0 soat</b><em id="statFocusSub"></em></div></article>
+          <article class="stat card"><span class="stat-ic c4"><i data-lucide="trending-up"></i></span><div><small>Umumiy progress</small><b id="statProgress">0%</b><em id="statProgressSub"></em></div></article>
+        </div>
 
-            <div class="rasm_box">
-                <img class="rasm" src="./img/python-book.png" alt="Pythonda dasturlash asoslari kitobi">
-            </div>
-        </main>
+        <div class="grid-2">
+          <section class="card" aria-labelledby="h-today">
+            <header class="card-head"><h2 id="h-today">Bugungi rejam</h2><span class="muted" id="goalText"></span></header>
+            <div class="bar thick"><span id="goalBar"></span></div>
+            <ul class="list" id="todayPlan"></ul>
+            <button class="btn btn-ghost sm" data-nav="planner"><i data-lucide="sparkles"></i> Smart Plannerni ochish</button>
+          </section>
+          <section class="card" aria-labelledby="h-week">
+            <header class="card-head"><h2 id="h-week">Haftalik faollik</h2><span class="muted">daqiqa</span></header>
+            <div class="chart-box"><canvas id="chartWeekHome" aria-label="Haftalik o'qish faolligi grafigi" role="img"></canvas></div>
+          </section>
+        </div>
 
+        <div class="grid-3">
+          <section class="card"><header class="card-head"><h2>Bugungi darslar</h2><button class="link-btn" data-nav="schedule">Jadval</button></header><ul class="list" id="todayLessons"></ul></section>
+          <section class="card"><header class="card-head"><h2>Yaqin muddatlar</h2><button class="link-btn" data-nav="homework">Barchasi</button></header><ul class="list" id="dueList"></ul></section>
+          <section class="card"><header class="card-head"><h2>Yaqin imtihonlar</h2><button class="link-btn" data-nav="exams">Barchasi</button></header><ul class="list" id="examMini"></ul></section>
+        </div>
+      </section>
+
+      <!-- 2. DARS JADVALI -->
+      <section class="page" data-page="schedule" aria-labelledby="h-schedule" hidden>
+        <header class="page-head"><div><h1 id="h-schedule">Dars jadvali</h1><p>Haftalik jadvalingizni boshqaring. Bir kundagi darslar vaqti kesishmasligi tekshiriladi.</p></div>
+          <button class="btn btn-primary" data-action="add-lesson"><i data-lucide="plus"></i> Dars qo'shish</button></header>
+        <div class="day-tabs" id="dayTabs" role="tablist" aria-label="Hafta kunlari"></div>
+        <div class="timetable card" id="timetable"></div>
+      </section>
+
+      <!-- 3. UY VAZIFALARI -->
+      <section class="page" data-page="homework" aria-labelledby="h-homework" hidden>
+        <header class="page-head"><div><h1 id="h-homework">Uy vazifalari</h1><p>Vazifalarni qo'shing, filtrlang va bajaring. Har bir bajarilgan vazifa uchun +20 XP (bir marta).</p></div>
+          <button class="btn btn-primary" data-action="add-task"><i data-lucide="plus"></i> Vazifa qo'shish</button></header>
+        <div class="toolbar card">
+          <label class="search"><i data-lucide="search"></i><input type="search" id="taskSearch" placeholder="Vazifalarni qidirish…" aria-label="Vazifalarni qidirish"></label>
+          <select id="taskSubjectFilter" aria-label="Fan bo'yicha filtr"></select>
+          <select id="taskSort" aria-label="Saralash">
+            <option value="deadline">Muddat bo'yicha</option>
+            <option value="priority">Muhimlik bo'yicha</option>
+            <option value="subject">Fan bo'yicha</option>
+            <option value="created">Yangilari birinchi</option>
+          </select>
+        </div>
+        <div class="chips" id="taskChips" role="tablist" aria-label="Vazifa holati">
+          <button class="chip active" data-filter="all">Barcha vazifalar <b>0</b></button>
+          <button class="chip" data-filter="pending">Bajarilmagan <b>0</b></button>
+          <button class="chip" data-filter="done">Bajarilgan <b>0</b></button>
+          <button class="chip" data-filter="soon">Muddati yaqin <b>0</b></button>
+          <button class="chip" data-filter="overdue">Muddati o'tgan <b>0</b></button>
+        </div>
+        <ul class="task-list" id="taskList"></ul>
+        <div class="empty" id="taskEmpty" hidden><div class="empty-art"><i data-lucide="party-popper"></i></div><h3>Vazifalar topilmadi</h3><p>Yangi vazifa qo'shing yoki filtrlarni o'zgartiring.</p><button class="btn btn-primary" data-action="add-task"><i data-lucide="plus"></i> Vazifa qo'shish</button></div>
+      </section>
+
+      <!-- 4. POMODORO -->
+      <section class="page" data-page="pomodoro" aria-labelledby="h-pomodoro" hidden>
+        <header class="page-head"><div><h1 id="h-pomodoro">Pomodoro</h1><p>Diqqatni jamlang: 25 daqiqa fokus, 5 daqiqa dam. Taymer fon rejimida ham aniq ishlaydi.</p></div></header>
+        <div class="grid-pomo">
+          <section class="card pomo-card">
+            <div class="mode-tabs" id="pomoModes" role="tablist" aria-label="Taymer rejimi">
+              <button class="chip active" data-mode="focus" role="tab">Fokus</button>
+              <button class="chip" data-mode="short" role="tab">Qisqa dam</button>
+              <button class="chip" data-mode="long" role="tab">Uzoq dam</button>
+            </div>
+            <div class="ring-wrap">
+              <svg viewBox="0 0 220 220" class="ring" aria-hidden="true">
+                <defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#38bdf8"/></linearGradient></defs>
+                <circle class="ring-bg" cx="110" cy="110" r="96"/>
+                <circle class="ring-fg" id="ringFg" cx="110" cy="110" r="96" transform="rotate(-90 110 110)"/>
+              </svg>
+              <div class="ring-text"><b id="pomoTime" role="timer" aria-live="off">25:00</b><small id="pomoLabel">Fokus vaqti</small></div>
+            </div>
+            <label class="pomo-subject">Fan: <select id="pomoSubject" aria-label="Fokus fani"></select></label>
+            <div class="pomo-actions">
+              <button class="btn btn-primary lg" id="pomoToggle"><i data-lucide="play"></i><span>Boshlash</span></button>
+              <button class="btn btn-ghost lg" id="pomoReset"><i data-lucide="rotate-ccw"></i><span>Qayta o'rnatish</span></button>
+              <button class="btn btn-ghost lg" id="pomoSkip"><i data-lucide="skip-forward"></i><span>O'tkazib yuborish</span></button>
+            </div>
+            <p class="muted center" id="pomoCycle"></p>
+          </section>
+          <div class="stack">
+            <section class="card">
+              <header class="card-head"><h2>Bugungi fokus</h2></header>
+              <div class="mini-stats">
+                <div><b id="pomoToday">0</b><small>Sessiya</small></div>
+                <div><b id="pomoMinutes">0</b><small>Daqiqa</small></div>
+                <div><b id="pomoTotal">0</b><small>Jami sessiya</small></div>
+              </div>
+            </section>
+            <section class="card">
+              <header class="card-head"><h2>Sozlamalar</h2></header>
+              <form id="pomoSettings" class="form-grid" novalidate>
+                <label class="field">Fokus (daq.)<input type="number" id="setFocus" min="1" max="120" required></label>
+                <label class="field">Qisqa dam (daq.)<input type="number" id="setShort" min="1" max="60" required></label>
+                <label class="field">Uzoq dam (daq.)<input type="number" id="setLong" min="1" max="90" required></label>
+                <button class="btn btn-primary" type="submit"><i data-lucide="save"></i> Saqlash</button>
+              </form>
+            </section>
+            <section class="card">
+              <header class="card-head"><h2>Sessiyalar tarixi</h2></header>
+              <ul class="list" id="pomoHistory"></ul>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. IMTIHONLAR -->
+      <section class="page" data-page="exams" aria-labelledby="h-exams" hidden>
+        <header class="page-head"><div><h1 id="h-exams">Imtihonlar</h1><p>Imtihongacha qolgan vaqt avtomatik yangilanadi. 3 kundan kam qolganlari ajratib ko'rsatiladi.</p></div>
+          <button class="btn btn-primary" data-action="add-exam"><i data-lucide="plus"></i> Imtihon qo'shish</button></header>
+        <h2 class="section-title">Yaqinlashayotgan imtihonlar</h2>
+        <div class="exam-grid" id="examUpcoming"></div>
+        <h2 class="section-title">O'tgan imtihonlar</h2>
+        <div class="exam-grid past" id="examPast"></div>
+      </section>
+
+      <!-- 6. STATISTIKALAR -->
+      <section class="page" data-page="stats" aria-labelledby="h-stats" hidden>
+        <header class="page-head"><div><h1 id="h-stats">Statistikalar</h1><p>Natijalaringiz haqiqiy ma'lumotlar asosida hisoblanadi.</p></div></header>
+        <div class="kpi-grid">
+          <div class="kpi card"><small>Jami o'qish vaqti</small><b id="kTotal">0</b></div>
+          <div class="kpi card"><small>Haftalik fokus</small><b id="kWeek">0</b></div>
+          <div class="kpi card"><small>Oylik fokus</small><b id="kMonth">0</b></div>
+          <div class="kpi card"><small>Bajarilgan vazifalar</small><b id="kTasks">0</b></div>
+          <div class="kpi card"><small>Pomodoro sessiyalari</small><b id="kPomo">0</b></div>
+          <div class="kpi card"><small>Samaradorlik</small><b id="kProd">0%</b></div>
+          <div class="kpi card wide"><small>Eng ko'p o'qilgan fan</small><b id="kTop">—</b></div>
+        </div>
+        <div class="grid-2">
+          <section class="card"><header class="card-head"><h2>Haftalik faollik</h2></header><div class="chart-box"><canvas id="chartWeek" role="img" aria-label="Haftalik faollik ustunli grafigi"></canvas></div></section>
+          <section class="card"><header class="card-head"><h2>Fanlar bo'yicha taqsimot</h2></header><div class="chart-box"><canvas id="chartSubjects" role="img" aria-label="Fanlar taqsimoti doira grafigi"></canvas></div></section>
+        </div>
+        <section class="card"><header class="card-head"><h2>Oylik samaradorlik</h2><span class="muted">oxirgi 30 kun, daqiqa</span></header><div class="chart-box tall"><canvas id="chartMonth" role="img" aria-label="Oylik samaradorlik chiziqli grafigi"></canvas></div></section>
+      </section>
+
+      <!-- 7. SMART PLANNER -->
+      <section class="page" data-page="planner" aria-labelledby="h-planner" hidden>
+        <header class="page-head"><div><h1 id="h-planner">Smart Planner</h1><p>Aniq (tasodifsiz emas) algoritm: bo'sh vaqt, darslar, muddatlar va fan muhimligi asosida kunlik reja tuzadi.</p></div></header>
+        <div class="grid-planner">
+          <section class="card">
+            <header class="card-head"><h2>Reja parametrlari</h2></header>
+            <form id="plannerForm" class="form-grid" novalidate>
+              <label class="field">Kun<input type="date" id="plDate" required></label>
+              <label class="field">Kunlik maqsad (soat)<input type="number" id="plGoal" min="0.5" max="12" step="0.5" required></label>
+              <label class="field">Boshlanish vaqti<input type="time" id="plStart" required></label>
+              <label class="field">Tugash vaqti<input type="time" id="plEnd" required></label>
+              <label class="field">Sessiya (daq.)<input type="number" id="plBlock" min="15" max="120" step="5" required></label>
+              <label class="field">Tanaffus (daq.)<input type="number" id="plBreak" min="0" max="30" step="5" required></label>
+              <fieldset class="field full"><legend>Fanlar va muhimlik (1–5)</legend><div id="plSubjects" class="plan-subjects"></div></fieldset>
+              <label class="check full"><input type="checkbox" id="plDeadlines" checked> Yaqin muddatli vazifalarni hisobga olish</label>
+              <p class="form-error full" id="plError" role="alert" hidden></p>
+              <div class="form-actions full">
+                <button class="btn btn-primary" type="submit"><i data-lucide="wand-2"></i> Reja tuzish</button>
+                <button class="btn btn-ghost" type="button" data-action="plan-save"><i data-lucide="save"></i> Saqlash</button>
+                <button class="btn btn-ghost" type="button" data-action="plan-add"><i data-lucide="plus"></i> Blok qo'shish</button>
+                <button class="btn btn-ghost danger" type="button" data-action="plan-clear"><i data-lucide="trash-2"></i> Tozalash</button>
+              </div>
+            </form>
+          </section>
+          <section class="card">
+            <header class="card-head"><h2>Kunlik jadval</h2><span class="muted" id="plSummary"></span></header>
+            <ol class="timeline" id="planTimeline"></ol>
+            <div class="empty small" id="planEmpty"><div class="empty-art"><i data-lucide="sparkles"></i></div><h3>Reja hali tuzilmagan</h3><p>Parametrlarni to'ldirib, «Reja tuzish» tugmasini bosing.</p></div>
+          </section>
+        </div>
+      </section>
+
+      <!-- 8. KONSPEKTLAR -->
+      <section class="page" data-page="notes" aria-labelledby="h-notes" hidden>
+        <header class="page-head"><div><h1 id="h-notes">Konspektlar</h1><p>Muhim yozuvlaringizni fanlar bo'yicha saqlang va yorliq qo'ying.</p></div>
+          <button class="btn btn-primary" data-action="add-note"><i data-lucide="plus"></i> Konspekt qo'shish</button></header>
+        <div class="toolbar card">
+          <label class="search"><i data-lucide="search"></i><input type="search" id="noteSearch" placeholder="Konspektlarni qidirish…" aria-label="Konspektlarni qidirish"></label>
+          <select id="noteSubjectFilter" aria-label="Fan bo'yicha filtr"></select>
+        </div>
+        <div class="note-grid" id="noteGrid"></div>
+        <div class="empty" id="noteEmpty" hidden><div class="empty-art"><i data-lucide="notebook-pen"></i></div><h3>Konspektlar topilmadi</h3><p>Birinchi konspektingizni yarating.</p><button class="btn btn-primary" data-action="add-note"><i data-lucide="plus"></i> Konspekt qo'shish</button></div>
+      </section>
+
+      <!-- 9. AI YORDAMCHI -->
+      <section class="page" data-page="ai" aria-labelledby="h-ai" hidden>
+        <header class="page-head"><div><h1 id="h-ai">AI yordamchi <span class="demo-tag">DEMO</span></h1><p>Bu — qoidalarga asoslangan demo yordamchi. Haqiqiy AI modeli ulanmagan; javoblar oldindan tayyorlangan.</p></div>
+          <button class="btn btn-ghost" data-action="chat-clear"><i data-lucide="eraser"></i> Suhbatni tozalash</button></header>
+        <section class="card chat">
+          <div class="chat-log" id="chatLog" role="log" aria-live="polite"></div>
+          <div class="suggest" id="chatSuggest" aria-label="Tavsiya etilgan savollar"></div>
+          <form class="chat-form" id="chatForm" autocomplete="off">
+            <input type="text" id="chatInput" placeholder="Savolingizni yozing…" aria-label="Xabar" maxlength="300">
+            <button class="btn btn-primary" type="submit"><i data-lucide="send"></i><span>Yuborish</span></button>
+          </form>
+        </section>
+      </section>
+
+      <!-- 10. PROFIL VA SOZLAMALAR -->
+      <section class="page" data-page="profile" aria-labelledby="h-profile" hidden>
+        <header class="page-head"><div><h1 id="h-profile">Profil va sozlamalar</h1><p>Shaxsiy ma'lumotlar, yutuqlar va ilova sozlamalari.</p></div></header>
+        <div class="grid-2">
+          <section class="card">
+            <header class="card-head"><h2>Talaba profili</h2></header>
+            <div class="profile-top"><span class="avatar-lg" id="profAvatar">🎓</span>
+              <div><b id="profName">Talaba</b><small id="profMeta"></small><small id="profXp"></small></div></div>
+            <form id="profileForm" class="form-grid" novalidate>
+              <fieldset class="field full"><legend>Avatar</legend><div class="avatar-pick" id="avatarPick"></div></fieldset>
+              <label class="field">Ism<input type="text" id="pfName" maxlength="40" required></label>
+              <label class="field">Ta'lim darajasi
+                <select id="pfLevel"><option>5-sinf</option><option>6-sinf</option><option>7-sinf</option><option>8-sinf</option><option>9-sinf</option><option>10-sinf</option><option>11-sinf</option><option>Kollej</option><option>Universitet</option></select></label>
+              <label class="field full">Maktab / o'quv yurti<input type="text" id="pfSchool" maxlength="80"></label>
+              <label class="field">Kunlik o'qish maqsadi (soat)<input type="number" id="pfGoal" min="0.5" max="12" step="0.5" required></label>
+              <p class="form-error full" id="pfError" role="alert" hidden></p>
+              <button class="btn btn-primary" type="submit"><i data-lucide="save"></i> Saqlash</button>
+            </form>
+          </section>
+          <section class="card">
+            <header class="card-head"><h2>Sozlamalar</h2></header>
+            <div class="settings">
+              <label class="setting"><span><b>Mavzu</b><small>Qorong'i yoki yorug' rejim</small></span>
+                <select id="stTheme"><option value="dark">Qorong'i</option><option value="light">Yorug'</option></select></label>
+              <label class="setting"><span><b>Til</b><small>Hozircha faqat o'zbek tili mavjud</small></span>
+                <select id="stLang" disabled><option>O'zbekcha</option></select></label>
+              <label class="setting"><span><b>Ilova ichidagi bildirishnomalar</b><small>Darslar, muddatlar, imtihonlar</small></span>
+                <input type="checkbox" class="switch" id="stNotif"></label>
+              <label class="setting"><span><b>Tovush</b><small>Sessiya tugaganda signal</small></span>
+                <input type="checkbox" class="switch" id="stSound"></label>
+              <div class="setting"><span><b>Brauzer bildirishnomalari</b><small id="stBrowserText">Ruxsat so'ralmagan</small></span>
+                <button class="btn btn-ghost sm" data-action="browser-notif">Ruxsat so'rash</button></div>
+              <div class="setting"><span><b>Ma'lumotlarni eksport qilish</b><small>JSON faylga saqlash</small></span>
+                <button class="btn btn-ghost sm" data-action="export"><i data-lucide="download"></i> Eksport</button></div>
+              <div class="setting"><span><b>Ma'lumotlarni import qilish</b><small>Avval eksport qilingan JSON fayl</small></span>
+                <button class="btn btn-ghost sm" data-action="import"><i data-lucide="upload"></i> Import</button>
+                <input type="file" id="importFile" accept="application/json,.json" hidden></div>
+              <div class="setting"><span><b>Demo ma'lumotlarni qayta tiklash</b><small>Barcha o'zgarishlar o'chiriladi</small></span>
+                <button class="btn btn-danger sm" data-action="reset"><i data-lucide="trash-2"></i> Tiklash</button></div>
+            </div>
+          </section>
+        </div>
+        <section class="card">
+          <header class="card-head"><h2>Yutuqlar galereyasi</h2><span class="muted" id="achCount"></span></header>
+          <div class="ach-grid" id="achGrid"></div>
+        </section>
+      </section>
+
+      <footer class="footer"><span><b>StudyMate</b> v1.0.0 · Demo Day nashri</span><span>Ma'lumotlar faqat sizning brauzeringizda saqlanadi</span></footer>
+    </main>
+  </div>
+</div>
+
+<!-- MODALLAR -->
+<dialog class="modal" id="lessonModal" aria-labelledby="lessonTitle">
+  <form id="lessonForm" novalidate>
+    <header class="modal-head"><h2 id="lessonTitle">Dars qo'shish</h2><button type="button" class="icon-btn" data-close aria-label="Yopish"><i data-lucide="x"></i></button></header>
+    <input type="hidden" id="lId">
+    <div class="form-grid">
+      <label class="field full">Fan nomi<input type="text" id="lSubject" maxlength="40" required></label>
+      <label class="field">O'qituvchi<input type="text" id="lTeacher" maxlength="50"></label>
+      <label class="field">Xona<input type="text" id="lRoom" maxlength="20"></label>
+      <label class="field">Hafta kuni<select id="lDay" required></select></label>
+      <label class="field">Rang<input type="color" id="lColor" value="#8b5cf6"></label>
+      <label class="field">Boshlanish<input type="time" id="lStart" required></label>
+      <label class="field">Tugash<input type="time" id="lEnd" required></label>
+      <p class="form-error full" id="lError" role="alert" hidden></p>
     </div>
+    <footer class="modal-foot"><button type="button" class="btn btn-ghost" data-close>Bekor qilish</button><button type="submit" class="btn btn-primary">Saqlash</button></footer>
+  </form>
+</dialog>
+
+<dialog class="modal" id="taskModal" aria-labelledby="taskTitle">
+  <form id="taskForm" novalidate>
+    <header class="modal-head"><h2 id="taskTitle">Vazifa qo'shish</h2><button type="button" class="icon-btn" data-close aria-label="Yopish"><i data-lucide="x"></i></button></header>
+    <input type="hidden" id="tId">
+    <div class="form-grid">
+      <label class="field full">Vazifa nomi<input type="text" id="tTitle" maxlength="80" required></label>
+      <label class="field">Fan<select id="tSubject" required></select></label>
+      <label class="field">Muhimlik<select id="tPriority"><option value="low">Past</option><option value="medium" selected>O'rta</option><option value="high">Yuqori</option></select></label>
+      <label class="field full">Muddat<input type="datetime-local" id="tDeadline" required></label>
+      <label class="field full">Izoh<textarea id="tDesc" rows="3" maxlength="400"></textarea></label>
+      <p class="form-error full" id="tError" role="alert" hidden></p>
+    </div>
+    <footer class="modal-foot"><button type="button" class="btn btn-ghost" data-close>Bekor qilish</button><button type="submit" class="btn btn-primary">Saqlash</button></footer>
+  </form>
+</dialog>
+
+<dialog class="modal" id="examModal" aria-labelledby="examTitleH">
+  <form id="examForm" novalidate>
+    <header class="modal-head"><h2 id="examTitleH">Imtihon qo'shish</h2><button type="button" class="icon-btn" data-close aria-label="Yopish"><i data-lucide="x"></i></button></header>
+    <input type="hidden" id="eId">
+    <div class="form-grid">
+      <label class="field">Fan<select id="eSubject" required></select></label>
+      <label class="field">Imtihon nomi<input type="text" id="eTitle" maxlength="80" required></label>
+      <label class="field">Sana va vaqt<input type="datetime-local" id="eDate" required></label>
+      <label class="field">Joy<input type="text" id="eLocation" maxlength="60"></label>
+      <label class="field full">Tayyorgarlik eslatmalari<textarea id="eNotes" rows="3" maxlength="400"></textarea></label>
+      <p class="form-error full" id="eError" role="alert" hidden></p>
+    </div>
+    <footer class="modal-foot"><button type="button" class="btn btn-ghost" data-close>Bekor qilish</button><button type="submit" class="btn btn-primary">Saqlash</button></footer>
+  </form>
+</dialog>
+
+<dialog class="modal" id="noteModal" aria-labelledby="noteTitleH">
+  <form id="noteForm" novalidate>
+    <header class="modal-head"><h2 id="noteTitleH">Konspekt qo'shish</h2><button type="button" class="icon-btn" data-close aria-label="Yopish"><i data-lucide="x"></i></button></header>
+    <input type="hidden" id="nId">
+    <div class="form-grid">
+      <label class="field full">Sarlavha<input type="text" id="nTitle" maxlength="80" required></label>
+      <label class="field">Fan<select id="nSubject" required></select></label>
+      <label class="check"><input type="checkbox" id="nPinned"> Muhim deb belgilash</label>
+      <label class="field full">Mazmun<textarea id="nBody" rows="6" maxlength="2000" required></textarea></label>
+      <p class="form-error full" id="nError" role="alert" hidden></p>
+    </div>
+    <footer class="modal-foot"><button type="button" class="btn btn-ghost" data-close>Bekor qilish</button><button type="submit" class="btn btn-primary">Saqlash</button></footer>
+  </form>
+</dialog>
+
+<dialog class="modal" id="planBlockModal" aria-labelledby="planBlockTitle">
+  <form id="planBlockForm" novalidate>
+    <header class="modal-head"><h2 id="planBlockTitle">Reja bloki</h2><button type="button" class="icon-btn" data-close aria-label="Yopish"><i data-lucide="x"></i></button></header>
+    <input type="hidden" id="pbId">
+    <div class="form-grid">
+      <label class="field full">Nomi<input type="text" id="pbTitle" maxlength="80" required></label>
+      <label class="field">Boshlanish<input type="time" id="pbStart" required></label>
+      <label class="field">Tugash<input type="time" id="pbEnd" required></label>
+      <p class="form-error full" id="pbError" role="alert" hidden></p>
+    </div>
+    <footer class="modal-foot"><button type="button" class="btn btn-ghost" data-close>Bekor qilish</button><button type="submit" class="btn btn-primary">Saqlash</button></footer>
+  </form>
+</dialog>
+
+<dialog class="modal small" id="confirmModal" aria-labelledby="confirmTitle">
+  <div class="modal-head"><h2 id="confirmTitle">Tasdiqlang</h2></div>
+  <p id="confirmText" class="confirm-text"></p>
+  <footer class="modal-foot"><button type="button" class="btn btn-ghost" data-close>Bekor qilish</button><button type="button" class="btn btn-danger" id="confirmOk">Ha, davom etish</button></footer>
+</dialog>
+
+<dialog class="modal small celebrate" id="levelModal" aria-labelledby="levelTitle">
+  <div class="confetti" id="confetti" aria-hidden="true"></div>
+  <div class="level-up"><span class="lvl-badge huge" id="luNum">2</span><h2 id="levelTitle">Yangi daraja!</h2><p id="luText">Siz ajoyib natija ko'rsatmoqdasiz!</p>
+  <button type="button" class="btn btn-primary" data-close>Davom etish</button></div>
+</dialog>
+
+<div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://unpkg.com/lucide@0.383.0/dist/umd/lucide.min.js"></script>
+<script src="sscript.js"></script>
 </body>
 </html>
